@@ -1,0 +1,6 @@
+dist/
+windows/publish/
+windows/bin/
+windows/obj/
+windows/dist/
+.DS_Store

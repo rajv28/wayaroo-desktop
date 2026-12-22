@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleExecutable</key><string>Wayaroo</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>CFBundleIdentifier</key><string>com.wayaroo.desktop</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleName</key><string>Wayaroo</string>
+  <key>CFBundleDisplayName</key><string>Wayaroo</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>1.11.0</string>
+  <key>CFBundleVersion</key><string>1110</string>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.navigation</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSHumanReadableCopyright</key><string>© 2026 Ozrsym Pty Ltd</string>
+  <key>NSLocationUsageDescription</key><string>Wayaroo uses your location to center the 3D Earth map, show nearby transit and fuel, and guide turn-by-turn trips.</string>
+  <key>NSLocationWhenInUseUsageDescription</key><string>Wayaroo uses your location to center the 3D Earth map, show nearby transit and fuel, and guide turn-by-turn trips.</string>
+  <key>CFBundleURLTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleURLName</key><string>com.wayaroo.desktop.url</string>
+      <key>CFBundleURLSchemes</key><array><string>wayaroo</string></array>
+    </dict>
+  </array>
+  <key>NSAppTransportSecurity</key>
+  <dict>
+    <key>NSAllowsLocalNetworking</key><true/>
+  </dict>
+</dict>
+</plist>
