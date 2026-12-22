@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
@@ -16,7 +17,10 @@ internal static class Program
         {
             var ok = AutoUpdater.CompareVersions("1.10.0", AppVersion) < 0
                 && AutoUpdater.CompareVersions(AppVersion, AppVersion) == 0;
-            Console.WriteLine(ok ? $"WAYAROO_WINDOWS_DESKTOP_OK {AppVersion}" : "WAYAROO_WINDOWS_DESKTOP_FAIL");
+            var msg = ok ? $"WAYAROO_WINDOWS_DESKTOP_OK {AppVersion}" : "WAYAROO_WINDOWS_DESKTOP_FAIL";
+            var outFile = Environment.GetEnvironmentVariable("WAYAROO_SELFTEST_OUT");
+            if (!string.IsNullOrWhiteSpace(outFile)) File.WriteAllText(outFile, msg);
+            Console.WriteLine(msg);
             return ok ? 0 : 1;
         }
 
