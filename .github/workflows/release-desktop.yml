@@ -63,13 +63,44 @@ jobs:
             windows/dist/Wayaroo-Setup-1.11.0-win-x64.exe
             windows/dist/Wayaroo-1.11.0-win-x64-portable.zip
 
+  build-windows-arm64:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Publish Windows ARM64 (self-contained single executable)
+        working-directory: windows
+        run: dotnet publish Wayaroo.csproj -c Release -r win-arm64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish/win-arm64
+      - name: Verify compiled ARM64 binary exists (cross-compiled on x64 runner)
+        run: |
+          $exe = ".\windows\publish\win-arm64\Wayaroo.exe"
+          if (-not (Test-Path $exe)) { throw "ARM64 Wayaroo.exe missing" }
+          $bytes = (Get-Item $exe).Length
+          Write-Host "Cross-compiled win-arm64 Wayaroo.exe size: $bytes bytes (execution skipped on x64 runner)"
+          if ($bytes -lt 10000000) { throw "ARM64 Wayaroo.exe unexpectedly small: $bytes" }
+      - name: Zip portable ARM64 build
+        run: |
+          New-Item -ItemType Directory -Force -Path windows/dist | Out-Null
+          Compress-Archive -Path windows/publish/win-arm64/* -DestinationPath windows/dist/Wayaroo-1.11.0-win-arm64-portable.zip -Force
+      - name: Upload Windows ARM64 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wayaroo-windows-arm64
+          path: windows/dist/Wayaroo-1.11.0-win-arm64-portable.zip
+
   publish-release:
-    needs: build-windows
+    needs: [build-windows, build-windows-arm64]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: wayaroo-windows-x64
+          path: artifacts
+      - uses: actions/download-artifact@v4
+        with:
+          name: wayaroo-windows-arm64
           path: artifacts
       - name: Generate SHA256SUMS and attach to release
         env:
@@ -80,5 +111,5 @@ jobs:
           TAG="${GITHUB_REF_NAME}"
           if [[ "$TAG" != v* ]]; then TAG="v1.11.0"; fi
           gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1 || \
-            gh release create "$TAG" --repo "${{ github.repository }}" --title "Wayaroo Desktop $TAG" --notes "Native macOS (Universal) and Windows (x64 WebView2) desktop apps by Ozrsym Pty Ltd."
+            gh release create "$TAG" --repo "${{ github.repository }}" --title "Wayaroo Desktop $TAG" --notes "Native macOS (Universal) and Windows (x64 & ARM64 WebView2) desktop apps by Ozrsym Pty Ltd."
           gh release upload "$TAG" * --repo "${{ github.repository }}" --clobber
