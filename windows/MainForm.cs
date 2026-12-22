@@ -71,34 +71,42 @@ public sealed class MainForm : Form
         catch { }
     }
 
+    private static ToolStripMenuItem AddMenu(ToolStripMenuItem parent, string text, EventHandler click, Keys shortcut = Keys.None)
+    {
+        var item = new ToolStripMenuItem(text, null, click);
+        if (shortcut != Keys.None) item.ShortcutKeys = shortcut;
+        parent.DropDownItems.Add(item);
+        return item;
+    }
+
     private void BuildMenusAndToolbar()
     {
         var menu = new MenuStrip { BackColor = Color.FromArgb(15, 23, 42), ForeColor = Color.FromArgb(248, 250, 252) };
 
         var file = new ToolStripMenuItem("&File");
-        file.DropDownItems.Add("Search Places…", null, (_, _) => RunBridge("focusSearch()")).ShortcutKeys = Keys.Control | Keys.K;
-        file.DropDownItems.Add("Reload", null, (_, _) => _web.CoreWebView2?.Navigate(PrimaryUrl)).ShortcutKeys = Keys.Control | Keys.R;
+        AddMenu(file, "Search Places…", (_, _) => RunBridge("focusSearch()"), Keys.Control | Keys.K);
+        AddMenu(file, "Reload", (_, _) => _web.CoreWebView2?.Navigate(PrimaryUrl), Keys.Control | Keys.R);
         file.DropDownItems.Add(new ToolStripSeparator());
-        file.DropDownItems.Add("Check for Updates…", null, async (_, _) => await AutoUpdater.CheckAndPromptAsync(this));
-        file.DropDownItems.Add("Exit", null, (_, _) => Close());
+        AddMenu(file, "Check for Updates…", async (_, _) => await AutoUpdater.CheckAndPromptAsync(this));
+        AddMenu(file, "Exit", (_, _) => Close());
 
         var nav = new ToolStripMenuItem("&Navigate");
-        nav.DropDownItems.Add("My Location", null, (_, _) => RunBridge("goToMyLocation()")).ShortcutKeys = Keys.Control | Keys.L;
-        nav.DropDownItems.Add("Back to Earth", null, (_, _) => RunBridge("backToEarth()")).ShortcutKeys = Keys.Control | Keys.Shift | Keys.E;
-        nav.DropDownItems.Add("Solar System", null, (_, _) => RunBridge("openSpace()")).ShortcutKeys = Keys.Control | Keys.Shift | Keys.U;
-        nav.DropDownItems.Add("Toggle Satellites & Orbits", null, (_, _) => RunBridge("toggleSatellites()")).ShortcutKeys = Keys.Control | Keys.Shift | Keys.O;
-        nav.DropDownItems.Add("Face North", null, (_, _) => RunBridge("resetNorth()")).ShortcutKeys = Keys.Control | Keys.Shift | Keys.N;
+        AddMenu(nav, "My Location", (_, _) => RunBridge("goToMyLocation()"), Keys.Control | Keys.L);
+        AddMenu(nav, "Back to Earth", (_, _) => RunBridge("backToEarth()"), Keys.Control | Keys.Shift | Keys.E);
+        AddMenu(nav, "Solar System", (_, _) => RunBridge("openSpace()"), Keys.Control | Keys.Shift | Keys.U);
+        AddMenu(nav, "Toggle Satellites & Orbits", (_, _) => RunBridge("toggleSatellites()"), Keys.Control | Keys.Shift | Keys.O);
+        AddMenu(nav, "Face North", (_, _) => RunBridge("resetNorth()"), Keys.Control | Keys.Shift | Keys.N);
 
         var view = new ToolStripMenuItem("&View");
-        view.DropDownItems.Add("Toggle 3D Globe / Terrain", null, (_, _) => RunBridge("toggle3D()")).ShortcutKeys = Keys.Control | Keys.Shift | Keys.D3;
-        view.DropDownItems.Add("Zoom In", null, (_, _) => RunBridge("zoomIn()")).ShortcutKeys = Keys.Control | Keys.Oemplus;
-        view.DropDownItems.Add("Zoom Out", null, (_, _) => RunBridge("zoomOut()")).ShortcutKeys = Keys.Control | Keys.OemMinus;
-        view.DropDownItems.Add("Full Screen", null, (_, _) => ToggleFullscreen()).ShortcutKeys = Keys.F11;
+        AddMenu(view, "Toggle 3D Globe / Terrain", (_, _) => RunBridge("toggle3D()"), Keys.Control | Keys.Shift | Keys.D3);
+        AddMenu(view, "Zoom In", (_, _) => RunBridge("zoomIn()"), Keys.Control | Keys.Oemplus);
+        AddMenu(view, "Zoom Out", (_, _) => RunBridge("zoomOut()"), Keys.Control | Keys.OemMinus);
+        AddMenu(view, "Full Screen", (_, _) => ToggleFullscreen(), Keys.F11);
 
         var help = new ToolStripMenuItem("&Help");
-        help.DropDownItems.Add("Wayaroo Website", null, (_, _) => OpenExternal("https://wayaroo.com/"));
-        help.DropDownItems.Add("Desktop Releases", null, (_, _) => OpenExternal("https://github.com/rajv28/wayaroo-desktop/releases/latest"));
-        help.DropDownItems.Add($"About Wayaroo Desktop {Program.AppVersion}", null, (_, _) =>
+        AddMenu(help, "Wayaroo Website", (_, _) => OpenExternal("https://wayaroo.com/"));
+        AddMenu(help, "Desktop Releases", (_, _) => OpenExternal("https://github.com/rajv28/wayaroo-desktop/releases/latest"));
+        AddMenu(help, $"About Wayaroo Desktop {Program.AppVersion}", (_, _) =>
             MessageBox.Show(this, $"Wayaroo Desktop {Program.AppVersion}\nOzrsym Pty Ltd\nHardware-accelerated Direct3D11 WebView2 client.", "About Wayaroo", MessageBoxButtons.OK, MessageBoxIcon.Information));
 
         menu.Items.AddRange(new ToolStripItem[] { file, nav, view, help });
