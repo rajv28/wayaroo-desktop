@@ -1,0 +1,83 @@
+name: Microsoft Store MSIX Publish (Wayaroo)
+
+on:
+  workflow_dispatch:
+    inputs:
+      package_id:
+        description: Partner Center Package/Identity/Name
+        required: true
+      publisher:
+        description: Partner Center Package/Identity/Publisher (CN=...)
+        required: true
+      publisher_display_name:
+        description: Partner Center PublisherDisplayName
+        required: false
+        default: 'Ozrsym Pty Ltd'
+      version:
+        description: 4-part MSIX version (e.g. 1.11.0.0)
+        required: false
+        default: '1.11.0.0'
+      submit_to_store:
+        description: Publish to Microsoft Store via msstore-cli (requires MSSTORE_* secrets)
+        type: boolean
+        default: false
+
+jobs:
+  pack-pwa-msix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate Store-ready MSIXBundle via Microsoft PWABuilder
+        env:
+          PKG_ID: ${{ inputs.package_id }}
+          PUB_CN: ${{ inputs.publisher }}
+          PUB_NAME: ${{ inputs.publisher_display_name }}
+          APP_VER: ${{ inputs.version }}
+        run: |
+          jq -n \
+            --arg packageId "$PKG_ID" \
+            --arg publisher "$PUB_CN" \
+            --arg displayName "$PUB_NAME" \
+            --arg version "$APP_VER" \
+            '{
+              packageId: $packageId,
+              name: "Wayaroo",
+              url: "https://app.wayaroo.com/",
+              version: $version,
+              allowSigning: true,
+              classicPackage: { generate: false, version: $version },
+              edgeHtmlPackage: { generate: false },
+              startUrl: "https://app.wayaroo.com/",
+              manifestUrl: "https://app.wayaroo.com/manifest.webmanifest",
+              publisher: { displayName: $displayName, commonName: $publisher },
+              resourceLanguage: "en-US",
+              generateModernPackage: true,
+              useWebView2: true
+            }' > payload.json
+          curl -fSL -X POST "https://pwabuilder-windows-docker.azurewebsites.net/msix/generatezip" \
+            -H "Content-Type: application/json" \
+            --data-binary @payload.json \
+            -o Wayaroo-msstore.zip
+          unzip -l Wayaroo-msstore.zip
+          mkdir -p out
+          unzip -o Wayaroo-msstore.zip -d out/
+
+      - name: Upload MSIXBundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wayaroo-msstore-msix
+          path: |
+            Wayaroo-msstore.zip
+            out/*.msix*
+
+      - name: Submit to Microsoft Store (if enabled and secrets configured)
+        if: ${{ inputs.submit_to_store }}
+        uses: microsoft/microsoft-store-apppublisher@v1
+        env:
+          MSSTORE_TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
+          MSSTORE_CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
+          MSSTORE_CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
+          MSSTORE_SELLER_ID: ${{ secrets.MSSTORE_SELLER_ID }}
+        with:
+          command: publish
+          appId: ${{ secrets.MSSTORE_APP_ID }}
+          packagePath: out/*.msixbundle
